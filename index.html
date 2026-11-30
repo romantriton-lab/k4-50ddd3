@@ -2,68 +2,50 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>3D: квартира 4, вариант К</title>
+<title>3D: кв. 4 — К и С2</title>
 <style>
-  :root { --brand: #185FA5; --text: #1d2330; --sec: #555; --muted: #888; --line: #e8e8e8; --page: #f5f7fa; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--text); background: var(--page); }
-  .wrap { padding: 20px 20px 40px; max-width: 1400px; margin: 0 auto; }
-  h1 { font-size: 22px; margin: 0 0 2px; }
-  .sub { margin: 0 0 10px; color: var(--sec); }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .bar button { font: inherit; padding: 8px 14px; min-height: 44px; border-radius: 10px; border: 1px solid #cfd6df; background: #fff; color: var(--text); cursor: pointer; }
-  .bar button:hover { border-color: var(--brand); }
-  .bar button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
-  .bar label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; color: var(--sec); cursor: pointer; }
-  .bar input { width: 18px; height: 18px; }
-  .stage { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  #view { display: block; width: 100%; height: min(72vh, 62.5vw); touch-action: none; cursor: grab; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+  #view { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: grab; }
   #view:active { cursor: grabbing; }
-  #view.measuring { cursor: crosshair; }
-  #ruler-label { position: absolute; transform: translate(-50%, -140%); background: #d62828; color: #fff; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
-  #status { position: absolute; right: 12px; bottom: 10px; font-size: 12px; color: var(--muted); background: rgba(255,255,255,.8); padding: 2px 8px; border-radius: 999px; }
-  .help { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; color: var(--sec); }
-  .help ul { margin: 4px 0 0; padding-left: 20px; }
-  #minimap { position: absolute; left: 10px; top: 10px; width: 190px; background: rgba(255,255,255,.88); border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; touch-action: none; }
-  #pad { position: absolute; right: 14px; bottom: 34px; display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); gap: 6px; }
-  #pad button { font-size: 22px; border-radius: 12px; border: 1px solid #cfd6df; background: rgba(255,255,255,.88); color: var(--text); touch-action: none; user-select: none; -webkit-user-select: none; }
-  #pad button:active { background: var(--brand); color: #fff; }
+  .tools { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; flex-wrap: wrap;
+    gap: 8px; align-items: center; font: 15px/1.3 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: #1d2330;
+    pointer-events: none; }
+  .tools > * { pointer-events: auto; }
+  .tools label, .tools button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid #cfd6df; background: rgba(255,255,255,.92); color: inherit; font: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .tools button.on { background: #185FA5; border-color: #185FA5; color: #fff; }
+  .tools input { width: 18px; height: 18px; margin: 0; }
+  .switch { display: flex; }
+  .switch button { min-width: 52px; justify-content: center; font-weight: 600; }
+  .switch button:first-child { border-radius: 10px 0 0 10px; }
+  .switch button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+  #minimap { position: fixed; left: 10px; top: calc(66px + env(safe-area-inset-top)); width: 150px; background: rgba(255,255,255,.88);
+    border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer; touch-action: none; }
+  #pad { position: fixed; right: 14px; bottom: calc(20px + env(safe-area-inset-bottom)); display: grid;
+    grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 60px); gap: 6px; }
+  #pad button { font-size: 22px; border-radius: 12px; border: 1px solid #cfd6df; background: rgba(255,255,255,.88); color: #1d2330;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  #pad button:active { background: #185FA5; color: #fff; }
   #pad [data-key="KeyW"] { grid-column: 2; grid-row: 1; }
   #pad [data-key="KeyA"] { grid-column: 1; grid-row: 2; }
   #pad [data-key="KeyS"] { grid-column: 2; grid-row: 2; }
   #pad [data-key="KeyD"] { grid-column: 3; grid-row: 2; }
-  @media (max-width: 600px) { .wrap { padding: 12px; } #view { height: 70vh; } #minimap { width: 130px; } }
+  #ruler, #ruler-label, #status, [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Квартира 4, вариант К — трёхмерная модель</h1>
-  <p class="sub">Вариант К — выбран: спальню отделяет стенка у батареи, кухня на месте. Отделка и мебель — в стиле дизайн-проекта квартиры 3.</p>
-  <div class="bar">
-    <button type="button" data-view="obshchiy-vid">Сверху</button><button type="button" data-view="plan">План</button><button type="button" data-view="gostinaya">Гостиная</button><button type="button" data-view="gostinaya-tv">ТВ гостиной</button><button type="button" data-view="kuhnya">Кухня</button><button type="button" data-view="prihozhaya">Прихожая</button><button type="button" data-view="spalnya">Спальня</button><button type="button" data-view="spalnya-tv">ТВ спальни</button><button type="button" data-view="spalnya-shkaf">Шкаф спальни</button><button type="button" data-view="dushevaya">Санузел</button><button type="button" data-view="kondicioner">Кондиционер</button>
-    <label><input type="checkbox" id="cut"> срезать стены и убрать потолок</label>
-    <button type="button" id="walk">Прогулка от первого лица</button>
-    <button type="button" id="ruler">Линейка</button>
-  </div>
-  <div class="stage"><canvas id="view"></canvas><div id="ruler-label" hidden></div><div id="status"></div>
-    <canvas id="minimap" hidden title="Нажмите на план — перейти в эту точку"></canvas>
-    <div id="pad" hidden><button type="button" data-key="KeyW" aria-label="вперёд">▲</button><button type="button" data-key="KeyA" aria-label="влево">◀</button><button type="button" data-key="KeyS" aria-label="назад">▼</button><button type="button" data-key="KeyD" aria-label="вправо">▶</button></div>
-  </div>
-  <div class="help">
-    <ul>
-      <li><b>Мышь:</b> тянуть — поворот, колесо — ближе и дальше; в виде «Сверху» правая кнопка или Shift — сдвиг.</li>
-      <li><b>Прогулка от первого лица:</b> вы входите в квартиру с порога, рост 155 см (глаза на высоте 1,45 м). Тянуть мышью или пальцем — оглядеться, W A S D или стрелки (на телефоне — кнопки справа внизу) — идти; сквозь стены и мебель не пройти, двери открыты. Слева вверху план с точкой «вы здесь» — нажмите на план, чтобы перейти в эту точку.</li>
-      <li><b>Внутри комнаты:</b> тянуть — осмотреться, колесо или стрелки (W A S D) — пройти вперёд, назад и в стороны.</li>
-      <li><b>Телефон:</b> один палец — поворот, два пальца — ближе и дальше.</li>
-      <li><b>Линейка:</b> нажмите кнопку и щёлкните две точки на модели — покажет расстояние в миллиметрах.
-          Третий щелчок начинает новый замер, Esc стирает. Точнее всего мерить в виде «План».</li>
-      <li>Пока картинка движется, свет упрощённый, а изображение чуть мягче (так плавнее, особенно на телефоне); через секунду покоя полная чёткость возвращается и тени становятся мягкими.</li>
-      <li>Размеры — обмер 29.11.2026. Потолок взят 2500 (ещё не перемерен), лоджия — по ЕГРН. Модель эскизная: отделка и мебель условные.</li>
-    </ul>
-  </div>
+<canvas id="view"></canvas>
+<div class="tools">
+  <div class="switch"><button type="button" data-variant="k">К</button><button type="button" data-variant="s2">С2</button></div>
+  <label><input type="checkbox" id="cut"> Без потолка</label>
+  <button type="button" id="walk">Прогулка</button>
 </div>
+<canvas id="minimap" hidden></canvas>
+<div id="pad" hidden><button type="button" data-key="KeyW" aria-label="вперёд">▲</button><button type="button" data-key="KeyA" aria-label="влево">◀</button><button type="button" data-key="KeyS" aria-label="назад">▼</button><button type="button" data-key="KeyD" aria-label="вправо">▶</button></div>
+<button type="button" id="ruler" hidden></button><div id="ruler-label" hidden></div><div id="status"></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -1825,7 +1807,31 @@ function render(view) {
 
 window.K = { init, render, getScene, toThree, halton, placeSky, createAccumulator };
 </script>
-<script>window.SCENE_DATA = {"variant": "К", "title": "Вариант К — выбран: спальню отделяет стенка у батареи, кухня на месте", "ceiling": 2500, "room": {"w": 4035, "h": 5226, "flatW": 6765, "bathY": 3386, "kitchenH": 3266, "wall": 400}, "walls": [[-400, -2010, 0, 5416], [6765, -660, 7165, 5416], [0, 5226, 780, 5416], [1765, 5226, 6765, 5416], [0, -660, 1255, 0], [2671, -660, 4638, 0], [6058, -660, 6765, 0], [4035, 3266, 6765, 3386], [4035, 3386, 4180, 4041], [4035, 4851, 4180, 5226]], "loggiaWalls": [[0, -2010, 3300, -1910], [3200, -1910, 3300, -660]], "newWalls": [[2871, 0, 2971, 100], [2871, 900, 2971, 3326]], "windows": [[1255, -660, 2000, 0], [2000, -660, 2671, 0], [4638, -660, 6058, 0]], "balconyDoorIndex": 0, "vents": [[6765, 2751], [6765, 3661]], "coatRack": null, "walkStart": [1272, 4776, 4035, 3900], "aircon": [6545, 908.0, 6765, 1758.0, 2060, 2350], "radiators": [[2116, 0, 2821, 100], [4988, 0, 5693, 100]], "electrics": [[2210, 2480, 1300, 1625, 110, "panel"], [1850, 1900, 1075, 1275, 45, "intercom"], [2125, 2275, 285, 415, 25, "box"]], "entryTile": [600, 4000, 2400, 5416], "zones": [{"name": "Спальня 9,5 м²", "kind": "bedroom", "rect": [0, 0, 2871, 3326]}, {"name": "Прихожая 5,2 м²", "kind": "living", "rect": [0, 3926, 4035, 5226]}, {"name": "", "kind": "living", "rect": [2971, 3266, 4035, 3926]}, {"name": "Кухня-гостиная 12,4 м²", "kind": "living", "rect": [2971, 0, 6765, 3266]}, {"name": "Санузел 4,7 м²", "kind": "bath", "rect": [4180, 3386, 6765, 5226]}, {"name": "Лоджия-кабинет", "kind": "loggia", "rect": [0, -1910, 3200, -660]}], "lintels": [[780, 5226, 1765, 5416], [4035, 4041, 4180, 4851], [2871, 100, 2971, 900]], "doorLeaves": [[2971, 100, 3771, 140], [3995, 4041, 4035, 4851, "start"]], "entryDoor": [820, 5346, 1725, 5416], "decor": {"rug": [3600, 500, 5750, 2150], "coffee": [5250, 1333.0, 280], "plant": null, "picture_wall_x": null, "pictures": []}, "items": [{"type": "bed", "rect": [0, 613.0, 2200, 2713.0], "front": "-x"}, {"type": "nightstand", "rect": [0, 2713.0, 400, 3113.0], "front": "+x"}, {"type": "nightstand", "rect": [0, 213.0, 400, 613.0], "front": "+x"}, {"type": "radius_shelf", "rect": [4035, 2666, 4335, 3266], "front": "-y"}, {"type": "fridge", "rect": [4335, 2666, 4935, 3266], "front": "-y"}, {"type": "hob", "rect": [4935, 2666, 5535, 3266], "front": "-y"}, {"type": "dishwasher", "rect": [5535, 2666, 6085, 3266], "front": "-y"}, {"type": "sink", "rect": [6085, 2666, 6765, 3266], "front": "-y"}, {"type": "wardrobe", "rect": [0, 3326, 2971, 3926], "front": "-y"}, {"type": "wardrobe", "rect": [0, 3926, 600, 5226], "front": "+x"}, {"type": "dresser", "rect": [2400, 4880, 4035, 5226], "front": "-y"}, {"type": "wall_tv", "rect": [2806, 1113.0, 2871, 2213.0], "front": "-x"}, {"type": "wall_tv", "rect": [2971, 950, 3036, 2050], "front": "+x"}, {"type": "sofa", "rect": [5865, 433.0, 6765, 2233.0], "front": "-x"}, {"type": "shower", "rect": [5565, 4330, 6765, 5226], "front": null}, {"type": "installation", "rect": [4700, 5080, 5200, 5226], "front": "-y"}, {"type": "toilet", "rect": [4765, 4540, 5135, 5080], "front": "-y"}, {"type": "vanity", "rect": [4750, 3386, 5550, 3836], "front": "+y"}, {"type": "washer", "rect": [6165, 3386, 6765, 3986], "front": "-x"}, {"type": "desk", "rect": [0, -1910, 600, -660], "front": "+x"}, {"type": "shelf", "rect": [2750, -1910, 3200, -660], "front": "-x"}]}; window.VIEWS = {"obshchiy-vid": {"title": "Общий вид сверху", "short": "Сверху", "fov": 27, "pos": [-2600, -8200, 9800], "look": [3350, 2000, 550], "cut": 1250}, "plan": {"title": "План", "short": "План", "fov": 30, "pos": [3390, 1640, 17500], "look": [3390, 1700, 0], "cut": 1250, "interactiveOnly": true}, "gostinaya": {"title": "Гостиная — вид от холодильника на диван", "short": "Гостиная", "fov": 64, "pos": [3400, 2450, 1550], "look": [6300, 500, 750], "exposure": 1.22}, "gostinaya-tv": {"title": "Гостиная — вид с дивана на ТВ и дверь спальни", "short": "ТВ гостиной", "fov": 64, "pos": [6150, 900, 1250], "look": [2951, 1300, 1150], "exposure": 1.22}, "kuhnya": {"title": "Кухня на месте", "short": "Кухня", "fov": 64, "pos": [4300, 450, 1550], "look": [5500, 3266, 1050], "exposure": 1.22}, "prihozhaya": {"title": "Прихожая — вид от обувницы на проход в гостиную", "short": "Прихожая", "fov": 72, "pos": [3550, 4800, 1550], "look": [3000, 800, 1000], "exposure": 1.22}, "spalnya": {"title": "Спальня — вид от двери", "short": "Спальня", "fov": 74, "pos": [2650, 450, 1550], "look": [300, 1900, 650], "exposure": 1.22}, "spalnya-tv": {"title": "Спальня — вид с кровати на ТВ", "short": "ТВ спальни", "fov": 70, "pos": [350, 1750, 1250], "look": [2851, 1600, 1150], "exposure": 1.22}, "spalnya-shkaf": {"title": "Спальня — шкаф-перегородка, вид от окна", "short": "Шкаф спальни", "fov": 74, "pos": [2600, 250, 1550], "look": [1300, 3386, 1100], "exposure": 1.22}, "dushevaya": {"title": "Санузел", "short": "Санузел", "fov": 74, "pos": [4450, 4450, 1550], "look": [6500, 4300, 1100], "exposure": 1.22}, "kondicioner": {"title": "Гостиная — диван и сплит-система над ним", "short": "Кондиционер", "fov": 64, "pos": [3500, 1350, 1450], "look": [6765, 1333, 1500], "exposure": 1.22}};</script>
+<script>window.ALL_VARIANTS = {"k": {"scene": {"variant": "К", "title": "Вариант К — выбран: спальню отделяет стенка у батареи, кухня на месте", "ceiling": 2500, "room": {"w": 4035, "h": 5226, "flatW": 6765, "bathY": 3386, "kitchenH": 3266, "wall": 400}, "walls": [[-400, -2010, 0, 5416], [6765, -660, 7165, 5416], [0, 5226, 780, 5416], [1765, 5226, 6765, 5416], [0, -660, 1255, 0], [2671, -660, 4638, 0], [6058, -660, 6765, 0], [4035, 3266, 6765, 3386], [4035, 3386, 4180, 4041], [4035, 4851, 4180, 5226]], "loggiaWalls": [[0, -2010, 3300, -1910], [3200, -1910, 3300, -660]], "newWalls": [[2871, 0, 2971, 100], [2871, 900, 2971, 3326]], "windows": [[1255, -660, 2000, 0], [2000, -660, 2671, 0], [4638, -660, 6058, 0]], "balconyDoorIndex": 0, "vents": [[6765, 2751], [6765, 3661]], "coatRack": null, "walkStart": [1272, 4776, 4035, 3900], "aircon": [6545, 908.0, 6765, 1758.0, 2060, 2350], "radiators": [[2116, 0, 2821, 100], [4988, 0, 5693, 100]], "electrics": [[2210, 2480, 1300, 1625, 110, "panel"], [1850, 1900, 1075, 1275, 45, "intercom"], [2125, 2275, 285, 415, 25, "box"]], "entryTile": [600, 4000, 2400, 5416], "zones": [{"name": "Спальня 9,5 м²", "kind": "bedroom", "rect": [0, 0, 2871, 3326]}, {"name": "Прихожая 5,2 м²", "kind": "living", "rect": [0, 3926, 4035, 5226]}, {"name": "", "kind": "living", "rect": [2971, 3266, 4035, 3926]}, {"name": "Кухня-гостиная 12,4 м²", "kind": "living", "rect": [2971, 0, 6765, 3266]}, {"name": "Санузел 4,7 м²", "kind": "bath", "rect": [4180, 3386, 6765, 5226]}, {"name": "Лоджия-кабинет", "kind": "loggia", "rect": [0, -1910, 3200, -660]}], "lintels": [[780, 5226, 1765, 5416], [4035, 4041, 4180, 4851], [2871, 100, 2971, 900]], "doorLeaves": [[2971, 100, 3771, 140], [3995, 4041, 4035, 4851, "start"]], "entryDoor": [820, 5346, 1725, 5416], "decor": {"rug": [3600, 500, 5750, 2150], "coffee": [5250, 1333.0, 280], "plant": null, "picture_wall_x": null, "pictures": []}, "items": [{"type": "bed", "rect": [0, 613.0, 2200, 2713.0], "front": "-x"}, {"type": "nightstand", "rect": [0, 2713.0, 400, 3113.0], "front": "+x"}, {"type": "nightstand", "rect": [0, 213.0, 400, 613.0], "front": "+x"}, {"type": "radius_shelf", "rect": [4035, 2666, 4335, 3266], "front": "-y"}, {"type": "fridge", "rect": [4335, 2666, 4935, 3266], "front": "-y"}, {"type": "hob", "rect": [4935, 2666, 5535, 3266], "front": "-y"}, {"type": "dishwasher", "rect": [5535, 2666, 6085, 3266], "front": "-y"}, {"type": "sink", "rect": [6085, 2666, 6765, 3266], "front": "-y"}, {"type": "wardrobe", "rect": [0, 3326, 2971, 3926], "front": "-y"}, {"type": "wardrobe", "rect": [0, 3926, 600, 5226], "front": "+x"}, {"type": "dresser", "rect": [2400, 4880, 4035, 5226], "front": "-y"}, {"type": "wall_tv", "rect": [2806, 1113.0, 2871, 2213.0], "front": "-x"}, {"type": "wall_tv", "rect": [2971, 950, 3036, 2050], "front": "+x"}, {"type": "sofa", "rect": [5865, 433.0, 6765, 2233.0], "front": "-x"}, {"type": "shower", "rect": [5565, 4330, 6765, 5226], "front": null}, {"type": "installation", "rect": [4700, 5080, 5200, 5226], "front": "-y"}, {"type": "toilet", "rect": [4765, 4540, 5135, 5080], "front": "-y"}, {"type": "vanity", "rect": [4750, 3386, 5550, 3836], "front": "+y"}, {"type": "washer", "rect": [6165, 3386, 6765, 3986], "front": "-x"}, {"type": "desk", "rect": [0, -1910, 600, -660], "front": "+x"}, {"type": "shelf", "rect": [2750, -1910, 3200, -660], "front": "-x"}]}, "views": {"obshchiy-vid": {"title": "Общий вид сверху", "short": "Сверху", "fov": 27, "pos": [-2600, -8200, 9800], "look": [3350, 2000, 550], "cut": 1250}}}, "s2": {"scene": {"variant": "С2", "title": "Вариант С2 (на основе С) — шкаф 450 в спальне, стенка между прихожей и гостиной", "ceiling": 2500, "room": {"w": 4035, "h": 5226, "flatW": 6765, "bathY": 3386, "kitchenH": 3266, "wall": 400}, "walls": [[-400, -2010, 0, 5416], [6765, -660, 7165, 5416], [0, 5226, 780, 5416], [1765, 5226, 6765, 5416], [0, -660, 1255, 0], [2671, -660, 4638, 0], [6058, -660, 6765, 0], [4035, 3266, 6765, 3386], [4035, 3386, 4180, 4041], [4035, 4851, 4180, 5226]], "loggiaWalls": [[0, -2010, 3300, -1910], [3200, -1910, 3300, -660]], "newWalls": [[4035, 0, 4135, 100], [4035, 900, 4135, 3266], [0, 3726, 2435, 3826]], "windows": [[1255, -660, 2000, 0], [2000, -660, 2671, 0], [4638, -660, 6058, 0]], "balconyDoorIndex": 0, "vents": [[6765, 2751], [6765, 3661]], "coatRack": null, "walkStart": [1272, 4776, 3300, 3500], "aircon": [6545, 983.0, 6765, 1833.0, 2060, 2350], "radiators": [[2116, 0, 2821, 100], [4988, 0, 5693, 100]], "electrics": [[2210, 2480, 1300, 1625, 110, "panel"], [1850, 1900, 1075, 1275, 45, "intercom"], [2125, 2275, 285, 415, 25, "box"]], "entryTile": [600, 4300, 2400, 5416], "zones": [{"name": "Прихожая 5,6 м²", "kind": "living", "rect": [0, 3826, 4035, 5226]}, {"name": "Кухня-гостиная 15,0 м²", "kind": "living", "rect": [0, 0, 4035, 3826]}, {"name": "Спальня 8,6 м²", "kind": "bedroom", "rect": [4135, 0, 6765, 3266]}, {"name": "Санузел 4,7 м²", "kind": "bath", "rect": [4180, 3386, 6765, 5226]}, {"name": "Лоджия-кабинет", "kind": "loggia", "rect": [0, -1910, 3200, -660]}], "lintels": [[780, 5226, 1765, 5416], [4035, 4041, 4180, 4851], [4035, 100, 4135, 900]], "doorLeaves": [[3335, 100, 4035, 140, "start"], [3995, 4041, 4035, 4851, "start"]], "entryDoor": [820, 5346, 1725, 5416], "decor": {"rug": [250, 900, 1850, 2700], "coffee": [1000, 2146, 280], "plant": null, "picture_wall_x": null, "pictures": []}, "items": [{"type": "fridge", "rect": [3435, 950, 4035, 1550], "front": "-x"}, {"type": "hob", "rect": [3435, 1550, 4035, 2150], "front": "-x"}, {"type": "base", "rect": [3435, 2150, 4035, 2750], "front": "-x"}, {"type": "dishwasher", "rect": [3435, 2750, 4035, 3200], "front": "-x"}, {"type": "sink", "rect": [3435, 3200, 4035, 3800], "front": "-x"}, {"type": "wardrobe", "rect": [0, 3826, 600, 5226], "front": "+x"}, {"type": "wall_tv", "rect": [155, 0, 1155, 80], "front": "+y"}, {"type": "sofa", "rect": [0, 2826, 2000, 3726], "front": "-y"}, {"type": "wardrobe", "rect": [4135, 2816, 6765, 3266], "front": "-y"}, {"type": "bed", "rect": [4565, 358.0, 6765, 2458.0], "front": "+x"}, {"type": "wall_tv", "rect": [4135, 950, 4200, 2050], "front": "+x"}, {"type": "shower", "rect": [5565, 4330, 6765, 5226], "front": null}, {"type": "installation", "rect": [4700, 5080, 5200, 5226], "front": "-y"}, {"type": "toilet", "rect": [4765, 4540, 5135, 5080], "front": "-y"}, {"type": "vanity", "rect": [4750, 3386, 5550, 3836], "front": "+y"}, {"type": "washer", "rect": [6165, 3386, 6765, 3986], "front": "-x"}, {"type": "desk", "rect": [0, -1910, 600, -660], "front": "+x"}, {"type": "shelf", "rect": [2750, -1910, 3200, -660], "front": "-x"}]}, "views": {"obshchiy-vid": {"title": "Общий вид сверху", "short": "Сверху", "fov": 27, "pos": [-2600, -8200, 9800], "look": [3350, 2000, 550], "cut": 1250}}}};
+(function () {
+  var key = new URLSearchParams(location.search).get('v');
+  if (!window.ALL_VARIANTS[key]) key = 'k';
+  window.CURRENT_VARIANT = key;
+  window.SCENE_DATA = window.ALL_VARIANTS[key].scene;
+  window.VIEWS = window.ALL_VARIANTS[key].views;
+  var saved = sessionStorage.getItem('k4-compare-camera');
+  if (saved) { sessionStorage.removeItem('k4-compare-camera'); window.INITIAL_CAMERA = JSON.parse(saved); }
+  var buttons = document.querySelectorAll('[data-variant]');
+  for (var i = 0; i < buttons.length; i++) buttons[i].classList.toggle('on', buttons[i].dataset.variant === key);
+})();
+</script>
+<script>
+(function () {
+  var WIDE_ASPECT = 1.25, WALK_FOV = 72, WALK_FOV_MAX = 100, aspect = window.innerWidth / window.innerHeight;
+  if (aspect >= WIDE_ASPECT) return;
+  var widen = function (fov) {
+    var half = fov * Math.PI / 360;
+    return Math.atan(Math.tan(half) * WIDE_ASPECT / aspect) * 360 / Math.PI;
+  };
+  for (var name in window.VIEWS) window.VIEWS[name].fov = widen(window.VIEWS[name].fov);
+  window.WALK_FOV = Math.min(widen(WALK_FOV), WALK_FOV_MAX);
+})();
+</script>
 <script>'use strict';
 /* global THREE */
 // Интерактивный просмотр сцены кв. 4: пока камера движется — один источник света, одна готовая карта теней
@@ -2069,8 +2075,9 @@ window.K = { init, render, getScene, toThree, halton, placeSky, createAccumulato
 
   // ---------- прогулка от первого лица ----------
   // рост 155 см: глаза примерно на 10 см ниже макушки
-  const EYE_HEIGHT = 1450, BODY_RADIUS = 200, WALK_FOV = 72, WALK_EXPOSURE = 1.22, START_FROM_DOOR = 450;
-  const PLANT_RADIUS = 250, MAP_PADDING = 8;
+  // угол прогулки страница может задать сама (на узком экране телефона стоя — шире)
+  const EYE_HEIGHT = 1450, BODY_RADIUS = 200, WALK_FOV = window.WALK_FOV || 72, WALK_EXPOSURE = 1.22, START_FROM_DOOR = 450;
+  const PLANT_RADIUS = 250, MAP_PADDING = 8, FREE_SEARCH_STEP = 100, FREE_SEARCH_MAX = 2000, FREE_SEARCH_RAYS = 16;
   const walkButton = document.getElementById('walk');
   const minimap = document.getElementById('minimap');
   const pad = document.getElementById('pad');
@@ -2115,6 +2122,39 @@ window.K = { init, render, getScene, toThree, halton, placeSky, createAccumulato
     if (state.cut !== 0) { state.cut = 0; rebuildScene(); }
     for (const button of document.querySelectorAll('[data-view]')) button.classList.remove('on');
     showWalkTools(true);
+    touch();
+  }
+
+  // ближайшее место, где можно встать: в другом варианте в той же точке может стоять мебель
+  function nearestFree(x, y) {
+    if (isFree(x, y)) return [x, y];
+    for (let r = FREE_SEARCH_STEP; r <= FREE_SEARCH_MAX; r += FREE_SEARCH_STEP) {
+      for (let k = 0; k < FREE_SEARCH_RAYS; k++) {
+        const angle = (k / FREE_SEARCH_RAYS) * Math.PI * 2, px = x + r * Math.cos(angle), py = y + r * Math.sin(angle);
+        if (isFree(px, py)) return [px, py];
+      }
+    }
+    return null;
+  }
+
+  // камера, сохранённая страницей перед сменой варианта: то же место и тот же взгляд
+  function restoreCamera(saved) {
+    if (saved.mode === 'walk') {
+      startWalk();
+      const spot = nearestFree(saved.pos[0], saved.pos[1]);
+      if (spot) {
+        state.pos = [spot[0], spot[1], EYE_HEIGHT];
+        state.target = [spot[0] + saved.target[0] - saved.pos[0], spot[1] + saved.target[1] - saved.pos[1], saved.target[2]];
+      }
+    } else {
+      applyView('obshchiy-vid');
+      state.mode = saved.mode;
+      state.pos = saved.pos.slice();
+      state.target = saved.target.slice();
+      state.exposure = saved.exposure;
+      camera.fov = saved.fov;
+    }
+    if (saved.cut !== state.cut) { state.cut = saved.cut; cutBox.checked = !!saved.cut; rebuildScene(); }
     touch();
   }
 
@@ -2246,7 +2286,8 @@ window.K = { init, render, getScene, toThree, halton, placeSky, createAccumulato
     canvas.addEventListener(type, (e) => { pointers.delete(e.pointerId); pinchDistance = 0; });
   }
   rulerButton.addEventListener('click', () => setRuler(!ruler.on));
-  walkButton.addEventListener('click', startWalk);
+  // повторное нажатие — выйти из прогулки к общему виду
+  walkButton.addEventListener('click', () => (state.mode === 'walk' ? applyView('obshchiy-vid') : startWalk()));
   minimap.addEventListener('pointerdown', jumpTo);
   // кнопки шага на телефоне: держать — идти, как клавиша
   for (const button of pad.querySelectorAll('[data-key]')) {
@@ -2319,7 +2360,9 @@ window.K = { init, render, getScene, toThree, halton, placeSky, createAccumulato
 
   const initial = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'obshchiy-vid';
   state.cut = -1;
-  applyView(initial);
+  if (window.INITIAL_CAMERA) restoreCamera(window.INITIAL_CAMERA); else applyView(initial);
+  window.viewerCamera = () => ({ mode: state.mode, pos: state.pos.slice(), target: state.target.slice(),
+    fov: camera.fov, exposure: state.exposure, cut: state.cut });
   resize();
   placeCamera();
   status.textContent = 'загрузка…';
@@ -2358,6 +2401,19 @@ window.K = { init, render, getScene, toThree, halton, placeSky, createAccumulato
     syncGpu();
     return Math.round((performance.now() - started) / frames);
   };
+})();
+</script>
+<script>
+(function () {
+  var buttons = document.querySelectorAll('[data-variant]');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', function (event) {
+      var key = event.currentTarget.dataset.variant;
+      if (key === window.CURRENT_VARIANT) return;
+      sessionStorage.setItem('k4-compare-camera', JSON.stringify(window.viewerCamera()));
+      location.replace('?v=' + key);
+    });
+  }
 })();
 </script>
 </body>
