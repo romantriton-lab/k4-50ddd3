@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кв. 4, вариант К — двигать стены</title>
+<style>
+  :root { --text: #1d2330; --sec: #5a6270; --line: #e3e6ea; --brand: #185FA5; --ok: #2e7d32; --warn: #b26a00; --bad: #c62828; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--text); background: #f5f6f4; }
+  header { padding: 14px 18px 4px; }
+  h1 { font-size: 20px; margin: 0 0 2px; }
+  .hint { color: var(--sec); margin: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; padding: 10px 18px 24px; align-items: start; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .planbox { padding: 6px; position: sticky; top: 8px; }
+  svg { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .panel { display: flex; flex-direction: column; gap: 12px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .ctl { margin-bottom: 12px; }
+  .ctl .name { font-weight: 600; }
+  .ctl .val { font-size: 22px; font-weight: 700; }
+  .delta { font-weight: 700; color: var(--brand); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  button { font: inherit; min-height: 44px; min-width: 52px; padding: 6px 12px; border-radius: 10px; border: 1px solid #cfd6df; background: #fff; color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--brand); }
+  button.danger { border-color: #e5a3a3; color: var(--bad); }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  input[type=range] { width: 100%; height: 32px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { text-align: right; white-space: nowrap; font-weight: 700; }
+  td.d { text-align: right; white-space: nowrap; color: var(--brand); font-weight: 600; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .note { font-size: 13px; color: var(--sec); }
+  ul { margin: 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  .warnings li { color: var(--bad); }
+  .removed button { min-height: 36px; margin: 3px 4px 3px 0; }
+  .sel { background: #eef4fb; border-color: #b9d1ea; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .planbox { position: static; } }
+</style></head><body>
+<header>
+  <h1>Кв. 4, вариант К — двигать стены и убирать мебель</h1>
+  <p class="hint">Кровать стоит по центру между окном и шкафом-перегородкой и едет вместе с ним, тумбочки — с обеих сторон у изголовья.
+  Тяните <b>красную стенку спальни</b> влево-вправо и <b>шкаф-перегородку</b> вверх-вниз (за кружок со стрелками).
+  Нажмите на предмет, чтобы выделить, — его можно удалить. Шкафы растягиваются по стенам, телевизоры и дверь едут вместе со стенкой.
+  Цвета проходов: <span class="ok">зелёный — удобно</span>, <span class="warn">оранжевый — тесно</span>, <span class="bad">красный — мало</span>.</p>
+</header>
+<div class="layout">
+  <div class="card planbox"><svg id="plan"></svg></div>
+  <div class="panel">
+    <div class="card" id="controls"></div>
+    <div class="card" id="selection"></div>
+    <div class="card"><h2>Проходы, мм</h2><table id="checks"></table>
+      <p class="note">Нормы — по Земскову: у кровати и перед шкафом минимум 600, лучше 700; перед ТВ от изножья ≥ 500.</p></div>
+    <div class="card"><h2>Что изменилось</h2><ul id="changes"></ul></div>
+    <div class="card"><h2>Площади, м²</h2><table id="areas"></table></div>
+    <div class="card" id="warncard" hidden><h2 class="bad">Внимание</h2><ul class="warnings" id="warnings"></ul></div>
+  </div>
+</div>
+<script>
+const D = {"roomW": 4035, "roomH": 5226, "flatW": 6765, "kitchenH": 3266, "north": 190, "wall": 400, "loggiaY": -1910, "facade": 660, "walls": [[-400, -2010, 0, 5416], [6765, -660, 7165, 5416], [0, 5226, 780, 5416], [1765, 5226, 6765, 5416], [0, -660, 1255, 0], [2671, -660, 4638, 0], [6058, -660, 6765, 0], [4035, 3266, 6765, 3386], [4035, 3386, 4180, 4041], [4035, 4851, 4180, 5226], [0, -2010, 3300, -1910], [3200, -1910, 3300, -660]], "windows": [[1255, -660, 2000, 0], [2000, -660, 2671, 0], [4638, -660, 6058, 0]], "balconyDoor": [1255, 2000], "radiators": [[2116, 0, 2821, 100], [4988, 0, 5693, 100]], "bathDoor": {"x": 4035, "y": 4851, "r": 810, "a1": 180, "a2": 270}, "bathZone": [4180, 3386, 6765, 5226], "loggiaZone": [0, -1910, 3200, -660], "entry": [780, 1765], "wallX": 2871, "wallT": 100, "doorY": [100, 900], "partY": 3326, "partDepth": 600, "hallWardrobeW": 600, "bedLen": 2200, "bedSpan": 2100, "nightstand": 400, "tvW": 1100, "tvLivingY": [950, 2050], "tvDepth": 65, "sinkFront": 2666, "balconyLeaf": 650, "items": [{"id": "kitchen0", "label": "Полки радиусные 300", "rect": [4035, 2666, 4335, 3266], "group": "Кухня"}, {"id": "kitchen1", "label": "Холодильник", "rect": [4335, 2666, 4935, 3266], "group": "Кухня"}, {"id": "kitchen2", "label": "Варочная панель", "rect": [4935, 2666, 5535, 3266], "group": "Кухня"}, {"id": "kitchen3", "label": "Посудомойка", "rect": [5535, 2666, 6085, 3266], "group": "Кухня"}, {"id": "kitchen4", "label": "Мойка", "rect": [6085, 2666, 6765, 3266], "group": "Кухня"}, {"id": "sofa", "label": "Диван 1800×900", "rect": [5865, 433.0, 6765, 2233.0], "group": "Гостиная"}, {"id": "shoes", "label": "Обувница 1650×350", "rect": [2400, 4880, 4035, 5226], "group": "Прихожая"}, {"id": "bath0", "label": "Душ 1200×900", "rect": [5565, 4330, 6765, 5226], "group": "Санузел"}, {"id": "bath1", "label": "Инсталляция", "rect": [4700, 5080, 5200, 5226], "group": "Санузел"}, {"id": "bath2", "label": "Унитаз", "rect": [4765, 4540, 5135, 5080], "group": "Санузел"}, {"id": "bath3", "label": "Раковина 800", "rect": [4750, 3386, 5550, 3836], "group": "Санузел"}, {"id": "bath4", "label": "Стиральная и сушильная", "rect": [6165, 3386, 6765, 3986], "group": "Санузел"}, {"id": "loggia0", "label": "Стол 1250×600", "rect": [0, -1910, 600, -660], "group": "Лоджия"}, {"id": "loggia1", "label": "Стеллаж", "rect": [2750, -1910, 3200, -660], "group": "Лоджия"}]};
+const SNAP = 10, HANDLE_R = 170, GRIP = 180;
+const LIMITS = { wallX: [2600, 3800], partY: [2850, 4000] };
+const START = { wallX: D.wallX, partY: D.partY };
+const state = { wallX: D.wallX, partY: D.partY, removed: new Set(), selected: null };
+const TOP = D.roomH + D.north + 900, LEFT = -1500, RIGHT = D.flatW + D.wall + 300, BOTTOM = D.loggiaY - 700;
+const svg = document.getElementById('plan');
+svg.setAttribute('viewBox', `${LEFT} 0 ${RIGHT - LEFT} ${TOP - BOTTOM}`);
+const Y = (y) => TOP - y;
+const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt(Math.abs(n));
+const area = (n) => (n / 1e6).toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
+const has = (id) => !state.removed.has(id);
+
+// подвижные предметы: размер и место считаются от стенки (wallX) и шкафа-перегородки (partY)
+function bedRect(p) {
+  const y1 = (p.partY - D.bedSpan) / 2;
+  return [0, y1, D.bedLen, y1 + D.bedSpan];
+}
+
+function movingItems(p) {
+  const wallEnd = p.wallX + D.wallT, partEnd = p.partY + D.partDepth, bed = bedRect(p), mid = (bed[1] + bed[3]) / 2;
+  return [
+    { id: 'bed', label: 'Кровать 2200×2100', rect: bed, group: 'Спальня' },
+    { id: 'nightstand', label: 'Тумбочка у шкафа', rect: [0, bed[3], D.nightstand, bed[3] + D.nightstand], group: 'Спальня' },
+    { id: 'nightstandWindow', label: 'Тумбочка у окна', rect: [0, bed[1] - D.nightstand, D.nightstand, bed[1]], group: 'Спальня' },
+    { id: 'part', label: `Шкаф-перегородка ${fmt(wallEnd)}×600`, rect: [0, p.partY, wallEnd, partEnd], group: 'Спальня' },
+    { id: 'hall', label: `Шкаф в прихожей ${fmt(D.roomH - partEnd)}×600`, rect: [0, partEnd, D.hallWardrobeW, D.roomH], group: 'Прихожая' },
+    { id: 'tvBed', label: 'ТВ в спальне', rect: [p.wallX - D.tvDepth, mid - D.tvW / 2, p.wallX, mid + D.tvW / 2], group: 'Спальня' },
+    { id: 'tvLiving', label: 'ТВ в гостиной', rect: [wallEnd, D.tvLivingY[0], wallEnd + D.tvDepth, D.tvLivingY[1]], group: 'Гостиная' },
+  ];
+}
+const allItems = (p) => [...D.items, ...movingItems(p)];
+const itemById = (p, id) => allItems(p).find((item) => item.id === id);
+
+function status(value, red, ok) { return value < red ? 'bad' : value < ok ? 'warn' : 'ok'; }
+
+// проходы: [подпись, значение, цвет, линия размера на плане]; без удалённого предмета — до следующего препятствия
+function checks(p) {
+  const wallEnd = p.wallX + D.wallT, partEnd = p.partY + D.partDepth, bed = bedRect(p), list = [];
+  const sofa = D.items.find((i) => i.id === 'sofa').rect, sofaX = sofa[0], mid = (bed[1] + bed[3]) / 2;
+  if (has('bed')) {
+    const tvFace = has('tvBed') ? p.wallX - D.tvDepth : p.wallX;
+    list.push({ key: 'bedTv', name: has('tvBed') ? 'Кровать ↔ ТВ спальни (изножье)' : 'Кровать ↔ стенка (изножье)',
+      value: tvFace - bed[2], st: status(tvFace - bed[2], 500, 600), line: ['h', mid, bed[2], tvFace] });
+    list.push({ key: 'bedDoor', name: 'Кровать ↔ стенка у двери', value: p.wallX - bed[2],
+      st: status(p.wallX - bed[2], 500, 600), line: ['h', bed[1] + 150, bed[2], p.wallX] });
+    // дверь на лоджию открывается над кроватью: полотну ~650
+    list.push({ key: 'bedWindow', name: 'Кровать ↔ окно (дверь на лоджию)', value: bed[1],
+      st: status(bed[1], 550, D.balconyLeaf), line: ['v', 1050, 0, bed[1]] });
+    list.push({ key: 'bedPart', name: has('part') ? 'Кровать ↔ шкаф-перегородка' : 'Кровать ↔ граница прихожей',
+      value: p.partY - bed[3], st: status(p.partY - bed[3], 500, 600), line: ['v', 1300, bed[3], p.partY] });
+    if (has('nightstand')) list.push({ key: 'standPart', name: 'Тумбочка ↔ шкаф-перегородка', value: p.partY - bed[3] - D.nightstand,
+      st: status(p.partY - bed[3] - D.nightstand, 100, 300), line: ['v', 200, bed[3] + D.nightstand, p.partY] });
+  }
+  list.push({ key: 'radiator', name: 'Батарея ↔ стенка', value: p.wallX - D.radiators[0][2],
+    st: status(p.wallX - D.radiators[0][2], 0, 50), line: ['h', 50, D.radiators[0][2], p.wallX] });
+  list.push({ key: 'passage', name: has('kitchen0') ? 'Стенка ↔ полки (проход)' : 'Стенка ↔ стена санузла (проход)',
+    value: D.roomW - wallEnd, st: status(D.roomW - wallEnd, 700, 900), line: ['h', D.kitchenH - 300, wallEnd, D.roomW] });
+  if (has('sofa')) {
+    const tvFace = has('tvLiving') ? wallEnd + D.tvDepth : wallEnd;
+    list.push({ key: 'sofaTv', name: has('tvLiving') ? 'Диван ↔ ТВ гостиной' : 'Диван ↔ стенка', value: sofaX - tvFace,
+      st: status(sofaX - tvFace, 1500, 2000), line: ['h', 1550, tvFace, sofaX] });
+  }
+  if (has('sofa') && has('kitchen4')) list.push({ key: 'sofaSink', name: 'Диван ↔ мойка', value: D.sinkFront - sofa[3],
+    st: status(D.sinkFront - sofa[3], 500, 700), line: ['v', sofa[0] + 450, sofa[3], D.sinkFront] });
+  const shoes = has('shoes') ? D.items.find((i) => i.id === 'shoes').rect[1] : D.roomH;
+  if (has('part')) {
+    list.push({ key: 'hall', name: has('shoes') ? 'Прихожая: шкаф-перегородка ↔ обувница' : 'Прихожая: шкаф-перегородка ↔ стена',
+      value: shoes - partEnd, st: status(shoes - partEnd, 600, 800), line: ['v', 2675, partEnd, shoes] });
+  }
+  if (has('hall')) list.push({ key: 'hallLen', name: 'Длина шкафа в прихожей', value: D.roomH - partEnd,
+    st: status(D.roomH - partEnd, 400, 800), line: null });
+  return list;
+}
+
+function areas(p) {
+  const wallEnd = p.wallX + D.wallT, partEnd = p.partY + D.partDepth;
+  return [['Спальня', p.wallX * p.partY], ['Кухня-гостиная', (D.flatW - wallEnd) * D.kitchenH],
+    ['Прихожая с проходом', D.roomW * (D.roomH - partEnd) + Math.max(0, D.roomW - wallEnd) * Math.max(0, partEnd - D.kitchenH)]];
+}
+
+function warnings(p) {
+  const list = [], wallEnd = p.wallX + D.wallT, partEnd = p.partY + D.partDepth;
+  if (p.wallX < D.radiators[0][2]) list.push(`Стенка стоит на батарее (заходит на ${fmt(D.radiators[0][2] - p.wallX)}) — батарею придётся переносить.`);
+  if (!has('part')) list.push('Без шкафа-перегородки спальня открыта в прихожую — нужна стена.');
+  // дверь санузла открывается в коридор: полотно 810 от петли — не должно задевать шкаф
+  if (has('part')) {
+    const b = D.bathDoor, nx = Math.min(b.x, wallEnd), ny = Math.min(b.y, partEnd);
+    if (partEnd > b.y - b.r && Math.hypot(b.x - nx, b.y - ny) < b.r) list.push('Дверь санузла при открывании задевает шкаф-перегородку.');
+  }
+  if (has('bed') && p.wallX < D.bedLen + 300) list.push('Изножье кровати почти у стенки — пройти негде.');
+  if (has('bed') && bedRect(p)[1] < D.balconyLeaf) list.push(`Кровать в ${fmt(bedRect(p)[1])} от окна: дверь на лоджию (полотно ~650) может в неё упереться — проверить по месту.`);
+  return list;
+}
+
+// ---------- рисование ----------
+const el = (tag, attrs, text) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text != null) node.textContent = text;
+  return node;
+};
+const rectEl = ([x1, y1, x2, y2], attrs) => el('rect', { x: x1, y: Y(y2), width: x2 - x1, height: y2 - y1, ...attrs });
+
+function dimLine(g, [axis, at, a, b], label, cls) {
+  const color = { ok: '#2e7d32', warn: '#b26a00', bad: '#c62828', pos: '#185FA5' }[cls];
+  const [x1, y1, x2, y2] = axis === 'h' ? [a, at, b, at] : [at, a, at, b];
+  g.append(el('line', { x1, y1: Y(y1), x2, y2: Y(y2), stroke: color, 'stroke-width': 14, 'marker-start': `url(#m-${cls})`, 'marker-end': `url(#m-${cls})` }));
+  const tx = (x1 + x2) / 2, ty = Y((y1 + y2) / 2);
+  const text = el('text', { x: tx, y: ty, 'font-size': 125, 'font-weight': 700, fill: color, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+    transform: axis === 'v' ? `rotate(-90 ${tx} ${ty})` : '', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 40 }, label);
+  g.append(text);
+}
+
+function arc(cx, cy, r, from, to) {
+  const p = (a) => [cx + r * Math.cos(a * Math.PI / 180), Y(cy + r * Math.sin(a * Math.PI / 180))];
+  const [ax, ay] = p(from), [bx, by] = p(to);
+  return `M ${cx} ${Y(cy)} L ${ax} ${ay} A ${r} ${r} 0 0 0 ${bx} ${by} Z`;
+}
+
+function render() {
+  const p = state, wallEnd = p.wallX + D.wallT, partEnd = p.partY + D.partDepth;
+  svg.replaceChildren();
+  const defs = el('defs', {});
+  for (const [cls, color] of Object.entries({ ok: '#2e7d32', warn: '#b26a00', bad: '#c62828', pos: '#185FA5' })) {
+    const marker = el('marker', { id: `m-${cls}`, viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto-start-reverse' });
+    marker.append(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }));
+    defs.append(marker);
+  }
+  svg.append(defs);
+  // зоны
+  svg.append(rectEl([0, 0, p.wallX, p.partY], { fill: '#e3ecf5' }));
+  svg.append(rectEl([wallEnd, 0, D.flatW, D.kitchenH], { fill: '#f7e9df' }));
+  svg.append(rectEl([0, partEnd, D.roomW, D.roomH], { fill: '#f3ead8' }));
+  svg.append(rectEl([wallEnd, D.kitchenH, D.roomW, partEnd], { fill: '#f3ead8' }));
+  svg.append(rectEl(D.bathZone, { fill: '#dff0f2' }));
+  svg.append(rectEl(D.loggiaZone, { fill: '#f3f0e6' }));
+  const labels = [['Спальня', 550, 420], ['Кухня-гостиная', wallEnd + 250, 2450], ['Прихожая', 750, D.roomH - 250], ['Санузел', 4900, 4060], ['Лоджия', 900, -1350]];
+  for (const [text, x, y] of labels) svg.append(el('text', { x, y: Y(y), 'font-size': 150, fill: '#777', 'font-style': 'italic' }, text));
+  // окна и стены
+  for (const r of D.windows) svg.append(rectEl(r, { fill: '#fff', stroke: '#2a7ab0', 'stroke-width': 20 }));
+  for (const r of D.walls) svg.append(rectEl(r, { fill: '#444' }));
+  for (const r of D.radiators) svg.append(rectEl(r, { fill: '#f0b35b', stroke: '#a46400', 'stroke-width': 10 }));
+  // двери
+  const b = D.bathDoor;
+  svg.append(el('path', { d: arc(b.x, b.y, b.r, b.a1, b.a2), fill: 'rgba(176,0,0,.05)', stroke: '#b00', 'stroke-width': 14 }));
+  svg.append(el('path', { d: arc(wallEnd, D.doorY[0], D.doorY[1] - D.doorY[0], 0, 90), fill: 'rgba(176,0,0,.05)', stroke: '#b00', 'stroke-width': 14 }));
+  // полосы захвата стен — под мебелью: нажатие на ТВ или шкаф выделяет предмет, рядом с ним — тянет стену
+  const gripWall = el('g', { 'data-drag': 'wallX', style: 'cursor:ew-resize' });
+  gripWall.append(rectEl([p.wallX - GRIP, 0, wallEnd + GRIP, p.partY], { fill: 'transparent' }));
+  svg.append(gripWall);
+  if (has('part')) {
+    const gripPart = el('g', { 'data-drag': 'partY', style: 'cursor:ns-resize' });
+    gripPart.append(rectEl([0, p.partY - GRIP, wallEnd, p.partY + GRIP], { fill: 'transparent' }));
+    svg.append(gripPart);
+  }
+  // предметы
+  for (const item of allItems(p)) {
+    if (!has(item.id)) continue;
+    const isSel = state.selected === item.id;
+    const g = el('g', { class: 'item', 'data-id': item.id, style: 'cursor:pointer' });
+    g.append(rectEl(item.rect, { fill: isSel ? '#ffe9a8' : '#fff', stroke: isSel ? '#d18b00' : '#222', 'stroke-width': isSel ? 36 : 16 }));
+    const [x1, y1, x2, y2] = item.rect, w = x2 - x1, h = y2 - y1;
+    const vertical = h > w * 1.6 && w < 700;
+    const [text, size] = fitLabel(item.label, vertical ? h : w, vertical ? w : h);
+    if (text) {
+      const cx = (x1 + x2) / 2, cy = Y((y1 + y2) / 2);
+      g.append(el('text', { x: cx, y: cy, 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#222',
+        transform: vertical ? `rotate(-90 ${cx} ${cy})` : '', 'pointer-events': 'none' }, text));
+    }
+    svg.append(g);
+  }
+  // подвижные стены и ручки
+  const wallG = el('g', { 'data-drag': 'wallX', style: 'cursor:ew-resize' });
+  for (const r of [[p.wallX, 0, wallEnd, D.doorY[0]], [p.wallX, D.doorY[1], wallEnd, p.partY]]) wallG.append(rectEl(r, { fill: '#d9534f' }));
+  handle(wallG, (p.wallX + wallEnd) / 2, 2550, '⇆');
+  svg.append(wallG);
+  if (has('part')) {
+    const partG = el('g', { 'data-drag': 'partY', style: 'cursor:ns-resize' });
+    partG.append(el('line', { x1: 0, y1: Y(p.partY), x2: wallEnd, y2: Y(p.partY), stroke: '#d9534f', 'stroke-width': 40 }));
+    handle(partG, 1900, p.partY, '⇅');
+    svg.append(partG);
+  }
+  // размеры: положение подвижного и проходы
+  const dims = el('g', { 'pointer-events': 'none' });
+  const dx = p.wallX - START.wallX, dy = p.partY - START.partY;
+  dimLine(dims, ['h', D.roomH + D.north + 350, 0, p.wallX], `стенка ${fmt(p.wallX)}${dx ? ' (' + signed(dx) + ')' : ''}`, 'pos');
+  dimLine(dims, ['v', -900, 0, p.partY], `до шкафа ${fmt(p.partY)}${dy ? ' (' + signed(dy) + ')' : ''}`, 'pos');
+  const baseline = baselineNow();
+  for (const c of checks(p)) if (c.line) {
+    const base = baseline[c.key];
+    const delta = base == null ? 0 : c.value - base;
+    dimLine(dims, c.line, fmt(c.value) + (delta ? ` (${signed(delta)})` : ''), c.st);
+  }
+  svg.append(dims);
+  renderPanel();
+}
+
+// подпись влезает в предмет: шрифт меньше, а если и так не лезет — первое слово; ширина буквы ≈ 0,56 кегля
+const LABEL_MAX = 120, LABEL_MIN = 50, CHAR_W = 0.56, LABEL_PAD = 60;
+function fitLabel(label, along, across) {
+  for (const text of [label, label.split(' ')[0]]) {
+    const size = Math.min(LABEL_MAX, across * 0.6, (along - LABEL_PAD) / (text.length * CHAR_W));
+    if (size >= LABEL_MIN) return [text, size];
+  }
+  return [null, 0];
+}
+
+function handle(g, x, y, arrow) {
+  g.append(el('circle', { cx: x, cy: Y(y), r: HANDLE_R, fill: '#fff', stroke: '#d9534f', 'stroke-width': 30 }));
+  g.append(el('text', { x, y: Y(y), 'font-size': 200, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#d9534f', 'font-weight': 700, 'pointer-events': 'none' }, arrow));
+}
+
+// ---------- панель ----------
+// исходные проходы — при том же наборе мебели: без ТВ сравниваем «до стенки» с «до стенки»
+const baselineNow = () => Object.fromEntries(checks(START).map((c) => [c.key, c.value]));
+const baseAreas = areas(START);
+const startItems = Object.fromEntries(allItems(START).map((i) => [i.id, i]));
+
+function control(key, title, from) {
+  return `<div class="ctl"><div class="name">${title}</div>
+    <div><span class="val" data-val="${key}"></span> мм ${from} <span class="delta" data-delta="${key}"></span></div>
+    <input type="range" min="${LIMITS[key][0]}" max="${LIMITS[key][1]}" step="${SNAP}" data-range="${key}" aria-label="${title}">
+    <div class="row">${[-100, -10, 10, 100].map((s) => `<button data-step="${key}" data-by="${s}">${s > 0 ? '+' : '−'}${Math.abs(s)}</button>`).join('')}</div></div>`;
+}
+
+// ползунки строятся заново только когда шкаф-перегородку удалили или вернули — иначе тянуть их было бы нельзя
+let controlsWithPart = null;
+function renderControls() {
+  const box = document.getElementById('controls');
+  if (controlsWithPart !== has('part')) {
+    controlsWithPart = has('part');
+    box.innerHTML = '<h2>Стены</h2>' + control('wallX', 'Стенка спальни', 'от стены у изголовья') +
+      (controlsWithPart ? control('partY', 'Шкаф-перегородка (граница спальни)', 'от стены с окнами') : '') +
+      '<div class="row"><button class="primary" id="reset">Вернуть всё как было</button></div>';
+  }
+  for (const key of ['wallX', 'partY']) {
+    const val = box.querySelector(`[data-val="${key}"]`);
+    if (!val) continue;
+    const d = state[key] - START[key];
+    val.textContent = fmt(state[key]);
+    box.querySelector(`[data-delta="${key}"]`).textContent = d ? signed(d) : '';
+    const range = box.querySelector(`[data-range="${key}"]`);
+    if (document.activeElement !== range) range.value = state[key];
+  }
+}
+
+function renderPanel() {
+  const p = state;
+  renderControls();
+  const sel = state.selected && has(state.selected) ? itemById(p, state.selected) : null;
+  const removed = allItems(p).filter((i) => !has(i.id));
+  document.getElementById('selection').innerHTML = '<h2>Мебель</h2>' +
+    (sel ? `<p>Выбрано: <b>${sel.label}</b></p><div class="row"><button class="danger" id="del">Удалить</button><button id="unsel">Снять выбор</button></div>`
+         : '<p class="note">Нажмите на предмет на плане, чтобы выделить и удалить его (или клавиша Delete).</p>') +
+    (removed.length ? `<p style="margin:10px 0 4px">Удалено — нажмите, чтобы вернуть:</p><div class="removed">${removed.map((i) => `<button data-restore="${i.id}">↩ ${i.label}</button>`).join('')}</div>` : '');
+  const baseline = baselineNow();
+  document.getElementById('checks').innerHTML = checks(p).map((c) => {
+    const base = baseline[c.key], d = base == null ? null : c.value - base;
+    return `<tr><td>${c.name}</td><td class="num ${c.st}">${fmt(c.value)}</td><td class="d">${d ? signed(d) : ''}</td></tr>`;
+  }).join('');
+  document.getElementById('areas').innerHTML = areas(p).map(([name, a], i) => {
+    const d = (a - baseAreas[i][1]) / 1e6;
+    return `<tr><td>${name}</td><td class="num">${area(a)}</td><td class="d">${Math.abs(d) >= 0.05 ? (d > 0 ? '+' : '−') + area(Math.abs(d) * 1e6) : ''}</td></tr>`;
+  }).join('');
+  document.getElementById('changes').innerHTML = changes(p).map((t) => `<li>${t}</li>`).join('') || '<li class="note">Пока ничего не двигали.</li>';
+  const warns = warnings(p);
+  document.getElementById('warncard').hidden = !warns.length;
+  document.getElementById('warnings').innerHTML = warns.map((t) => `<li>${t}</li>`).join('');
+}
+
+function changes(p) {
+  const list = [], dx = p.wallX - START.wallX, dy = p.partY - START.partY;
+  if (dx) list.push(`Стенка спальни сдвинута на <b>${signed(dx)}</b> ${dx > 0 ? '(к кухне)' : '(к кровати)'}; дверь спальни — вместе с ней.`);
+  if (dy) list.push(`Шкаф-перегородка сдвинут на <b>${signed(dy)}</b> ${dy > 0 ? '(к входу, спальня длиннее)' : '(к окну, прихожая больше)'}.`);
+  for (const item of movingItems(p)) {
+    if (!has(item.id)) continue;
+    const a = startItems[item.id].rect, b = item.rect;
+    const lenA = Math.max(a[2] - a[0], a[3] - a[1]), lenB = Math.max(b[2] - b[0], b[3] - b[1]);
+    const name = item.label.replace(/ \d[\d\s ]*×\d+$/, '');
+    if (lenA !== lenB) list.push(`${name}: длина ${fmt(lenA)} → <b>${fmt(lenB)}</b> (${signed(lenB - lenA)})`);
+    else if (a[0] !== b[0] || a[1] !== b[1]) {
+      const moves = [[b[0] - a[0], 'вдоль окна'], [b[1] - a[1], 'от окна']].filter(([d]) => d);
+      list.push(`${name}: сдвиг ${moves.map(([d, axis]) => `<b>${signed(d)}</b> ${axis}`).join(', ')}`);
+    }
+  }
+  for (const item of allItems(p)) if (!has(item.id)) list.push(`Удалено: ${item.label}`);
+  return list;
+}
+
+// ---------- управление ----------
+function setParam(key, value) {
+  state[key] = clamp(Math.round(value / SNAP) * SNAP, LIMITS[key]);
+  render();
+}
+let drag = null;
+const toPlan = (e) => {
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return [q.x, TOP - q.y];
+};
+svg.addEventListener('pointerdown', (e) => {
+  // ползунок, оставшийся в фокусе, иначе перестал бы следовать за стеной
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const dragEl = e.target.closest('[data-drag]');
+  const [x, y] = toPlan(e);
+  if (dragEl) {
+    const key = dragEl.dataset.drag;
+    drag = { key, start: state[key], from: key === 'wallX' ? x : y, moved: false };
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    return;
+  }
+  const itemEl = e.target.closest('.item');
+  state.selected = itemEl ? itemEl.dataset.id : null;
+  render();
+});
+svg.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const [x, y] = toPlan(e);
+  const now = drag.key === 'wallX' ? x : y;
+  setParam(drag.key, drag.start + (now - drag.from));
+});
+for (const type of ['pointerup', 'pointercancel']) svg.addEventListener(type, () => { drag = null; });
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.step) setParam(t.dataset.step, state[t.dataset.step] + Number(t.dataset.by));
+  else if (t.id === 'reset') { state.wallX = START.wallX; state.partY = START.partY; state.removed.clear(); state.selected = null; render(); }
+  else if (t.id === 'del') removeSelected();
+  else if (t.id === 'unsel') { state.selected = null; render(); }
+  else if (t.dataset.restore) { state.removed.delete(t.dataset.restore); render(); }
+});
+document.addEventListener('input', (e) => { if (e.target.dataset.range) setParam(e.target.dataset.range, Number(e.target.value)); });
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Delete' || e.key === 'Backspace') && state.selected && e.target.tagName !== 'INPUT') { e.preventDefault(); removeSelected(); }
+});
+function removeSelected() {
+  if (!state.selected) return;
+  state.removed.add(state.selected);
+  state.selected = null;
+  render();
+}
+render();
+</script>
+</body></html>
